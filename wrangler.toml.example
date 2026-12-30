@@ -1,0 +1,10 @@
+name = "meeting-summarizer-relay"
+main = "worker/email-relay.js"
+compatibility_date = "2026-12-29"
+
+[vars]
+ALLOWED_ORIGIN = "https://your-pages-domain.pages.dev"
+ALLOWED_RECIPIENTS = "carter@example.com"
+MAIL_FROM = "Meeting Summarizer <verified-sender@example.com>"
+# Set RESEND_API_KEY with: npx wrangler secret put RESEND_API_KEY
+# Optional: MAX_PDF_BYTES = "2097152"
