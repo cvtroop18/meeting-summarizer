@@ -55,4 +55,4 @@ The in-memory rate limit is isolate-local and can reset or differ across Worker 
 
 ## Verification status
 
-Automated Node tests cover extraction, PDF structure/escaping/pagination, and relay validation. Real microphone capture, the pinned CDN/model download and inference path, device-specific performance, and email delivery have not been verified. No deployment or email credentials are included.
+Automated Node tests (12) cover extraction, PDF structure/escaping/pagination, and relay validation. The pinned Whisper tiny.en revision transcribed a known sample clip correctly via Transformers.js 3.5.2 q8 in Node (model load ~10 s including download, 11 s clip transcribed in ~4.3 s on the build VM). Real microphone capture, browser WASM model loading, device-specific performance, and email delivery have not been verified yet. No deployment or email credentials are included.
