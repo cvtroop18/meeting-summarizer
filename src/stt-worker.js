@@ -33,7 +33,16 @@ self.onmessage = async event => {
         return;
       }
       const pipeline = await getPipeline(info => self.postMessage({ type: 'progress', progress: info }));
-      const result = await pipeline(message.audio, { chunk_length_s: 10, stride_length_s: 0 });
+      const context = typeof message.context === 'string' && message.context.length <= 600 ? message.context : '';
+      const options = { chunk_length_s: 10, stride_length_s: 0, num_beams: 2 };
+      if (context) {
+        const tokenized = await pipeline.tokenizer(` ${context}`);
+        const tokenIds = tokenized?.input_ids;
+        const values = Array.from(tokenIds?.data ?? tokenIds ?? []);
+        const content = values.slice(2, -1).slice(0, 80);
+        if (content.length) options.prompt_ids = [50360, ...content];
+      }
+      const result = await pipeline(message.audio, options);
       self.postMessage({ type: 'result', id: message.id, text: result.text || '' });
     }
   } catch {

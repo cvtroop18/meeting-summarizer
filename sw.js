@@ -1,9 +1,9 @@
-const CACHE_NAME = 'localminutes-shell-v0.4.2';
+const CACHE_NAME = 'localminutes-shell-v0.4.3';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './icon-192.png', './icon-512.png',
   './src/app.js', './src/config.js', './src/docx.js', './src/extract.js',
-  './src/mic-errors.js', './src/pdf.js', './src/store.js',
+  './src/correct.js', './src/mic-errors.js', './src/pdf.js', './src/store.js',
   './src/transcript-view.js', './src/stt-worker.js', './src/recorder-worklet.js'
 ];
 

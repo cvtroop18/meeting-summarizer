@@ -5,6 +5,7 @@ import { SessionStore } from './store.js';
 import { VERSION } from './config.js';
 import { micErrorMessage } from './mic-errors.js';
 import { visibleSegments } from './transcript-view.js';
+import { correctText } from './correct.js';
 const $ = id => document.getElementById(id);
 const demo = new URLSearchParams(location.search).get('demo') === '1';
 const store = new SessionStore();
@@ -25,12 +26,12 @@ function render(){renderTranscript();scheduleSummary()}
 function finishStopIfDrained(){if(!stopping||busy||queue.length)return;scheduleSummary(true)}
 function renderQueue(){const count=queue.length+(busy?1:0);$('queue').textContent=String(count);$('queueStatus').textContent=count?(stopping?'Finishing transcription…':'Transcribing…'):'';if(stopping&&count)setStatus('Finishing transcription…');const warning=$('queueWarning');warning.hidden=count<=4;warning.textContent=' Queue is backing up. Keep the page open and wait for transcription; captured audio is retained until processed.';finishStopIfDrained()}
 function timeStamp(at = Date.now()) { const s = Math.max(0, Math.floor((at - started) / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
-async function addSegment(text, time = timeStamp()) { text = String(text || '').trim(); if (!text) return; const segment={time,text};segments.push(segment);render();if(!demo)await store.append(segment); }
+async function addSegment(text, time = timeStamp()) { text = correctText(String(text || '').trim()); if (!text) return; const segment={time,text};segments.push(segment);render();if(!demo)await store.append(segment); }
 function ensureWorker(){if(worker)return;worker=new Worker(new URL('./stt-worker.js',import.meta.url),{type:'module'});worker.onmessage=e=>{const m=e.data;if(m.type==='progress'){if(m.progress?.status)setStatus(`Model: ${m.progress.status}`);return}if(m.type==='loaded'){modelReady=true;$('modelBtn').disabled=false;setStatus('Model ready');$('startBtn').disabled=false;return}if(m.type==='error'){queueItems.delete(m.id);busy=false;$('modelBtn').disabled=false;setStatus(m.message||'Model loading or transcription failed. Check your connection and try again.');renderQueue();pump();return}if(m.type==='result'){const item=queueItems.get(m.id);queueItems.delete(m.id);busy=false;addSegment(m.text,item?.time).catch(()=>{});renderQueue();pump()}};worker.onerror=()=>{$('modelBtn').disabled=false;setStatus('Model worker stopped unexpectedly. Reload the page and try again.');busy=false;queue=[];queueItems.clear();worker=null;renderQueue()}}
 $('modelBtn').addEventListener('click',()=>{if(demo){setStatus('Model disabled in demo mode');return}ensureWorker();setStatus('Loading model…');$('modelBtn').disabled=true;$('startBtn').disabled=true;worker.postMessage({type:'load'})});
 function resample(input,fromRate,toRate=16000){if(fromRate===toRate)return input;const ratio=fromRate/toRate,len=Math.floor(input.length/ratio),out=new Float32Array(len);for(let i=0;i<len;i++){const start=Math.floor(i*ratio),end=Math.min(input.length,Math.floor((i+1)*ratio));let sum=0;for(let j=start;j<end;j++)sum+=input[j];out[i]=sum/Math.max(1,end-start)}return out}
 function hasVoice(a){let sum=0;for(let i=0;i<a.length;i++)sum+=a[i]*a[i];return Math.sqrt(sum/Math.max(1,a.length))>.008}
-function pump() { if (busy || !queue.length) return; busy = true; const item = queue.shift(); renderQueue(); const id = ++sequence; queueItems.set(id, item); worker.postMessage({ type: 'transcribe', id, audio: item.audio }, [item.audio.buffer]); }
+function pump() { if (busy || !queue.length) return; busy = true; const item = queue.shift(); renderQueue(); const id = ++sequence; queueItems.set(id, item); const context = segments.map(segment => segment.text).join(' ').split(/\s+/).slice(-40).join(' ').slice(0, 600); worker.postMessage({ type: 'transcribe', id, audio: item.audio, context }, [item.audio.buffer]); }
 function emitAudio(audio, startTime) { const data = resample(audio, sampleRate); if (!hasVoice(data)) return; queue.push({ audio: data, time: timeStamp(started + startTime * 1000) }); renderQueue(); pump(); }
 let scriptBuffer=[], scriptCount=0, scriptFrame=0, scriptChunkStart=0;
 function flushScript(){if(!scriptCount)return;emitAudio(new Float32Array(scriptBuffer),scriptChunkStart/sampleRate);scriptBuffer=[];scriptCount=0}

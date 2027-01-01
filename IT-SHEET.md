@@ -1,8 +1,10 @@
-# LocalMinutes v0.4.2 — IT Review Sheet
+# LocalMinutes v0.4.3 — IT Review Sheet
 
 ## Purpose
 
 LocalMinutes records in-person meetings in the browser, transcribes speech locally with Whisper tiny.en, extracts a lightweight deterministic summary, and creates downloadable PDF or DOCX notes. It has no account, backend, email function, analytics, or telemetry.
+
+Each transcription request may include the latest 40 transcript words (up to 600 characters) as a Whisper context prompt. Transcript segments receive a small set of conservative, context-gated homophone corrections before they are stored and displayed; ambiguous forms remain unchanged.
 
 ## Architecture and data flow
 
@@ -51,4 +53,4 @@ The app pins the Transformers.js version and model repository revision but does 
 
 ## Verification status
 
-Version: **0.4.2**. Real microphone test **PASSED MacBook Safari, Dec 31 2026**. The existing automated suite has **20+ tests**. The v0.4.2 implementation checks are run with `node --test` and `node --check` for every JavaScript file, including `sw.js` and `src/app.js`.
+Version: **0.4.3**. Real microphone test **PASSED MacBook Safari, Dec 31 2026**. The automated suite includes context-gated correction coverage. The v0.4.3 implementation checks are run with `node --test` and `node --check` for every JavaScript file, including `sw.js` and `src/app.js`.

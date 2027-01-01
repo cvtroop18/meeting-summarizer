@@ -1,4 +1,4 @@
-# LocalMinutes v0.4.2
+# LocalMinutes v0.4.3
 
 A static browser app for recording an in-person meeting, creating a timestamped transcript, and extracting a lightweight structured summary. It runs without a build step or app dependencies. The summary is deterministic extraction, not an LLM-generated interpretation.
 
@@ -7,6 +7,7 @@ A static browser app for recording an in-person meeting, creating a timestamped 
 - Displays a prominent reminder to inform participants and obtain consent before recording, then shows a live recording indicator and timer. Browser and operating system microphone permission is still required and cannot be bypassed.
 - Downloads Whisper tiny.en only after the user presses **Download Model**. The approximate download is 43 MB; Wi-Fi is recommended. After model caching, transcription can work offline when the browser retains cached files.
 - Processes mono audio in 10-second chunks, skips near-silence, and discards each audio chunk after transcription succeeds or fails. The transcription queue has no length cap and warns when it backs up; keep the page open until it drains.
+- Sends up to 40 words of recent transcript as a bounded Whisper context prompt and applies conservative, context-gated homophone corrections before transcript text is stored.
 - Saves timestamped transcript text in IndexedDB, restores it on reload, and provides a clear-local-data action. If IndexedDB is unavailable, the app shows a memory-only warning. The page renders only the latest 200 transcript segments while saving the full transcript locally.
 - Extracts decisions, actions, questions, and ranked key points. PDF and DOCX downloads contain the summary only.
 - Creates a multi-page PDF and a DOCX locally. Sharing is download-only; email relay sending has been removed from the app.
