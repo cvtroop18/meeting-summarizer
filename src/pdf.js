@@ -34,18 +34,11 @@ function linesFor(data) {
     for (const item of items) {
       const detail = typeof item === 'string'
         ? item
-        : `${item.possiblySuperseded ? '[Possibly superseded] ' : ''}${item.text}${item.owner ? ` - Owner: ${item.owner}` : ''}${item.date ? ` - Date: ${item.date}` : ''}`;
+        : `${item.text}${item.owner ? ` - Owner: ${item.owner}` : ''}${item.date ? ` - Date: ${item.date}` : ''}`;
       for (const line of wrap('- ' + detail)) lines.push({ text: line });
     }
     lines.push({ text: '' });
   }
-  lines.push({ text: 'Transcript', bold: true });
-  for (const segment of data.segments || data.transcript || []) {
-    const text = typeof segment === 'string' ? segment : segment.text || '';
-    const stamp = typeof segment === 'object' && segment.time ? `[${segment.time}] ` : '';
-    for (const line of wrap(stamp + text)) lines.push({ text: line });
-  }
-  if (!(data.segments || data.transcript || []).length) lines.push({ text: 'No transcript recorded.' });
   return lines;
 }
 

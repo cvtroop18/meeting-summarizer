@@ -1,4 +1,4 @@
-# LocalMinutes v0.4.0 — IT Review Sheet
+# LocalMinutes v0.4.1 — IT Review Sheet
 
 ## Purpose
 
@@ -17,7 +17,7 @@ Microphone
 Audio chunk → transferred to worker → discarded after transcription result/error
 ```
 
-The transcription queue has no depth cap, so it does not skip chunks merely because the model is behind. The UI warns when more than four chunks are pending. Keep the page in the foreground and allow the queue to drain before closing it. Only the latest 200 segments are shown in the transcript panel; the full transcript is stored and included in exports. Summary extraction is rate-limited to once per five seconds during recording and runs at Stop.
+The transcription queue has no depth cap, so it does not skip chunks merely because the model is behind. The UI warns when more than four chunks are pending. Keep the page in the foreground and allow the queue to drain before closing it. Only the latest 200 segments are shown in the transcript panel; the full transcript is stored locally. Summary extraction is rate-limited to once per five seconds during recording and runs at Stop. PDF and DOCX exports contain only the summary.
 
 ## Data leaving the device
 
@@ -51,4 +51,4 @@ The app pins the Transformers.js version and model repository revision but does 
 
 ## Verification status
 
-Version: **0.4.0**. Real microphone test **PASSED MacBook Safari, Dec 31 2026**. The existing automated suite has **20+ tests**. The v0.4.0 implementation checks are run with `node --test` and `node --check` for every JavaScript file, including `sw.js` and `src/app.js`.
+Version: **0.4.1**. Real microphone test **PASSED MacBook Safari, Dec 31 2026**. The existing automated suite has **20+ tests**. The v0.4.1 implementation checks are run with `node --test` and `node --check` for every JavaScript file, including `sw.js` and `src/app.js`.

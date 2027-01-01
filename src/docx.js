@@ -19,17 +19,9 @@ function content(data) {
     const items = Array.isArray(summary[key]) ? summary[key] : [];
     if (!items.length) paragraphs.push(paragraph('None recorded.'));
     for (const item of items) {
-      const detail = typeof item === 'string' ? item : `${item?.possiblySuperseded ? '[Possibly superseded] ' : ''}${item?.text || ''}${item?.owner ? ` - Owner: ${item.owner}` : ''}${item?.date ? ` - Date: ${item.date}` : ''}`;
+      const detail = typeof item === 'string' ? item : `${item?.text || ''}${item?.owner ? ` - Owner: ${item.owner}` : ''}${item?.date ? ` - Date: ${item.date}` : ''}`;
       paragraphs.push(paragraph(detail, { bullet: true }));
     }
-  }
-  paragraphs.push(paragraph('Transcript', { bold: true, size: 26 }));
-  const segments = data.segments || data.transcript || [];
-  if (!segments.length) paragraphs.push(paragraph('No transcript recorded.'));
-  for (const segment of segments) {
-    const text = typeof segment === 'string' ? segment : segment?.text || '';
-    const stamp = typeof segment === 'object' && segment?.time ? `[${segment.time}] ` : '';
-    paragraphs.push(paragraph(stamp + text));
   }
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${paragraphs.join('')}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>`;
 }

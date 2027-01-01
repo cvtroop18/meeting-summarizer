@@ -11,11 +11,18 @@ test('classifies decisions, actions, questions, and points', () => {
   assert.equal(summary.points.length, 1);
 });
 
-test('deduplicates normalized repeats and flags changed decision context', () => {
+test('deduplicates normalized repeats without superseded metadata', () => {
   const summary = extractSummary(['We decided to use the first plan.', 'We decided to use the first plan!', 'We changed the first plan.']);
   assert.equal(summary.decisions.length, 2);
-  assert.equal(summary.decisions[0].possiblySuperseded, true);
-  assert.equal(summary.decisions[1].possiblySuperseded, true);
+  assert.ok(summary.decisions.every(item => !Object.hasOwn(item, 'possiblySuperseded')));
+});
+
+test('normal transcript items have no superseded flag or label', () => {
+  const summary = extractSummary(['The team reviewed the customer launch plan. Alex will prepare the budget tomorrow.']);
+  const items = Object.values(summary).flat();
+  assert.ok(items.length > 0);
+  assert.ok(items.every(item => !Object.hasOwn(item, 'possiblySuperseded')));
+  assert.ok(items.every(item => !item.text.includes('Possibly superseded')));
 });
 
 test('handles empty and corrupt inputs without inventing content', () => {

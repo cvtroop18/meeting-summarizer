@@ -1,4 +1,3 @@
-const CHANGE = /\b(instead|changed|no longer|cancelled|canceled|replaced|supersed(?:e|ed|ing))\b/i;
 const DECISION = /\b(decid(?:e|ed|ing)|agreed|approved|will go with|settled on|finalized|changed|replaced|cancelled|canceled)\b/i;
 const ACTION = /\b(will|needs? to|should|must|follow up|send|prepare|complete|deliver|schedule|review|update|contact|create|share|own(?:er)?)\b/i;
 const QUESTION = /\?|\b(what|when|where|who|how|whether|which|open question|unresolved)\b/i;
@@ -12,8 +11,7 @@ function sentences(text) {
   return (text.match(/[^.!?]+[.!?]?/g) || []).map(sentence => sentence.trim()).filter(Boolean);
 }
 
-function classify(sentence, index) {
-  const change = CHANGE.test(sentence);
+function classify(sentence) {
   const owner = sentence.match(OWNER)?.[0]?.split(/\s+(?:will|needs? to|should|must)\b/i)[0] || null;
   const date = sentence.match(DATE)?.[0] || null;
   const type = sentence.trimEnd().endsWith('?')
@@ -30,10 +28,8 @@ function classify(sentence, index) {
     text: sentence,
     owner: type === 'actions' ? owner : null,
     date: type === 'actions' ? date : null,
-    possiblySuperseded: change,
-    sourceIndex: index,
   };
 }
-export function extractSummary(segments){const raw=Array.isArray(segments)?segments:[];const all=[];let index=0;for(const seg of raw){const text=typeof seg==='string'?seg:seg?.text;if(typeof text!=='string')continue;for(const s of sentences(text))all.push(classify(s,index++))}const sections={decisions:[],actions:[],questions:[],points:[]};const seen=new Set();for(const item of all){const key=item.type+':'+clean(item.text);if(!clean(item.text)||seen.has(key))continue;seen.add(key);sections[item.type].push(item)}for(const item of all.filter(x=>x.possiblySuperseded)){for(const list of Object.values(sections)){for(const prior of list){if(prior!==item&&prior.sourceIndex<item.sourceIndex&&prior.type===item.type)prior.possiblySuperseded=true}}}sections.points=sections.points.map((item,i)=>({...item,score:score(item.text,i)})).sort((a,b)=>b.score-a.score).slice(0,8);return {decisions:sections.decisions,actions:sections.actions,questions:sections.questions,points:sections.points}}
+export function extractSummary(segments){const raw=Array.isArray(segments)?segments:[];const all=[];for(const seg of raw){const text=typeof seg==='string'?seg:seg?.text;if(typeof text!=='string')continue;for(const s of sentences(text))all.push(classify(s))}const sections={decisions:[],actions:[],questions:[],points:[]};const seen=new Set();for(const item of all){const normalized=clean(item.text);const key=item.type+':'+normalized;if(!normalized||seen.has(key))continue;seen.add(key);sections[item.type].push(item)}sections.points=sections.points.map((item,i)=>({...item,score:score(item.text,i)})).sort((a,b)=>b.score-a.score).slice(0,8);return {decisions:sections.decisions,actions:sections.actions,questions:sections.questions,points:sections.points}}
 function score(text,i){const words=text.toLowerCase().match(/[a-z0-9]{4,}/g)||[];return Math.min(words.length,12)+( /\b(project|customer|deadline|budget|launch|risk|goal|priority)\b/i.test(text)?3:0)-i*.01}
 export const extract=extractSummary;
