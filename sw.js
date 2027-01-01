@@ -1,4 +1,4 @@
-const CACHE_NAME = 'localminutes-shell-v0.4.1';
+const CACHE_NAME = 'localminutes-shell-v0.4.2';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './icon-192.png', './icon-512.png',

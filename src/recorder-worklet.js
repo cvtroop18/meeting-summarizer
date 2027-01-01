@@ -5,7 +5,7 @@ class ChunkRecorder extends AudioWorkletProcessor {
     this.count = 0;
     this.chunkStart = 0;
     this.frame = 0;
-    this.size = sampleRate * 25;
+    this.size = sampleRate * 10;
     this.port.onmessage = event => {
       if (event.data === 'flush') {
         this.flush();

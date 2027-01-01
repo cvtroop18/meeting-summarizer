@@ -1,4 +1,4 @@
-# LocalMinutes v0.4.1
+# LocalMinutes v0.4.2
 
 A static browser app for recording an in-person meeting, creating a timestamped transcript, and extracting a lightweight structured summary. It runs without a build step or app dependencies. The summary is deterministic extraction, not an LLM-generated interpretation.
 
@@ -6,7 +6,7 @@ A static browser app for recording an in-person meeting, creating a timestamped 
 
 - Displays a prominent reminder to inform participants and obtain consent before recording, then shows a live recording indicator and timer. Browser and operating system microphone permission is still required and cannot be bypassed.
 - Downloads Whisper tiny.en only after the user presses **Download Model**. The approximate download is 43 MB; Wi-Fi is recommended. After model caching, transcription can work offline when the browser retains cached files.
-- Processes mono audio in 25-second chunks, skips near-silence, and discards each audio chunk after transcription succeeds or fails. The transcription queue has no length cap and warns when it backs up; keep the page open until it drains.
+- Processes mono audio in 10-second chunks, skips near-silence, and discards each audio chunk after transcription succeeds or fails. The transcription queue has no length cap and warns when it backs up; keep the page open until it drains.
 - Saves timestamped transcript text in IndexedDB, restores it on reload, and provides a clear-local-data action. If IndexedDB is unavailable, the app shows a memory-only warning. The page renders only the latest 200 transcript segments while saving the full transcript locally.
 - Extracts decisions, actions, questions, and ranked key points. PDF and DOCX downloads contain the summary only.
 - Creates a multi-page PDF and a DOCX locally. Sharing is download-only; email relay sending has been removed from the app.
@@ -14,9 +14,9 @@ A static browser app for recording an in-person meeting, creating a timestamped 
 
 ## Platform limits
 
-Desktop Chrome is the primary target; Safari on macOS is supported. iPhone and iPad Safari need the app in the foreground with the screen on; background/lock recording is unreliable. Virtual meeting/tab audio is not implemented. Browser microphone permissions, audio worklets, model downloads, and performance vary by device. Capture tries its preferred constraints before plain audio constraints for selected device/constraint failures, and falls back to ScriptProcessor when AudioWorklet cannot start. A queue warning appears above four pending chunks; chunks are not dropped due to queue depth. Summary extraction runs at most once every five seconds during recording and once at Stop.
+Desktop Chrome is the primary target; Safari on macOS is supported. iPhone and iPad Safari need the app in the foreground with the screen on; background/lock recording is unreliable. Virtual meeting/tab audio is not implemented. Browser microphone permissions, audio worklets, model downloads, and performance vary by device. Capture tries its preferred constraints before plain audio constraints for selected device/constraint failures, and falls back to ScriptProcessor when AudioWorklet cannot start. A queue warning appears above four pending chunks; chunks are not dropped due to queue depth. Summary extraction runs immediately while there are at most 1,000 transcript segments, then at most once every two seconds, with an immediate final update after transcription drains at Stop.
 
-Transcript text uses about 100 KB per hour in IndexedDB, depending on meeting vocabulary and speaker pace. Browser memory also contains the full transcript plus a rolling 200-segment view. Pending 25-second audio chunks remain in memory until the transcription worker processes them, so a device that cannot keep up with real time can use additional temporary memory; the queue warning signals this condition.
+Transcript text uses about 100 KB per hour in IndexedDB, depending on meeting vocabulary and speaker pace. Browser memory also contains the full transcript plus a rolling 200-segment view. Pending 10-second audio chunks remain in memory until the transcription worker processes them, so a device that cannot keep up with real time can use additional temporary memory; the queue warning signals this condition.
 
 Whisper tiny.en is the chosen v1 fallback because its browser ONNX path is established. Moonshine Streaming Tiny was the first candidate, but its browser export path and artifact provenance were not verified for this build. The model is `Xenova/whisper-tiny.en` (MIT model license). Transformers.js is Apache-2.0. The app pins Transformers.js to `3.5.2` at `https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2/+esm` (the URL has been verified to exist) and pins the model repository revision to `79fb389fc764e7c395bd330e9531d9d32ada7049`. It uses q8 WASM, disables local model paths, and enables the browser cache. Model artifact hash verification is not done by the app, so download integrity remains unverified.
 
@@ -29,7 +29,7 @@ The Whisper model revision and Transformers.js version are pinned, but the app d
 ## Privacy and data flow
 
 ```text
-Microphone → browser memory → 25-second audio chunk → local Whisper worker
+Microphone → browser memory → 10-second audio chunk → local Whisper worker
                                               └── discarded after result/error
 Local Whisper text → timestamped transcript → IndexedDB on this device
 Transcript → deterministic summary → local PDF or DOCX download

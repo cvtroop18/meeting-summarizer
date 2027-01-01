@@ -33,7 +33,7 @@ self.onmessage = async event => {
         return;
       }
       const pipeline = await getPipeline(info => self.postMessage({ type: 'progress', progress: info }));
-      const result = await pipeline(message.audio, { chunk_length_s: 25, stride_length_s: 0 });
+      const result = await pipeline(message.audio, { chunk_length_s: 10, stride_length_s: 0 });
       self.postMessage({ type: 'result', id: message.id, text: result.text || '' });
     }
   } catch {

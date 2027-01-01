@@ -1,4 +1,4 @@
-# LocalMinutes v0.4.1 — IT Review Sheet
+# LocalMinutes v0.4.2 — IT Review Sheet
 
 ## Purpose
 
@@ -8,7 +8,7 @@ LocalMinutes records in-person meetings in the browser, transcribes speech local
 
 ```text
 Microphone
-  → browser audio memory (mono, 25-second chunks)
+  → browser audio memory (mono, 10-second chunks)
   → local module worker running Whisper tiny.en
   → transcript text held in page memory and IndexedDB
   → deterministic summary in page memory
@@ -17,7 +17,7 @@ Microphone
 Audio chunk → transferred to worker → discarded after transcription result/error
 ```
 
-The transcription queue has no depth cap, so it does not skip chunks merely because the model is behind. The UI warns when more than four chunks are pending. Keep the page in the foreground and allow the queue to drain before closing it. Only the latest 200 segments are shown in the transcript panel; the full transcript is stored locally. Summary extraction is rate-limited to once per five seconds during recording and runs at Stop. PDF and DOCX exports contain only the summary.
+The transcription queue has no depth cap, so it does not skip chunks merely because the model is behind. The UI warns when more than four chunks are pending. Keep the page in the foreground and allow the queue to drain before closing it. Only the latest 200 segments are shown in the transcript panel; the full transcript is stored locally. Summary extraction runs immediately through 1,000 segments, then at most once every two seconds, and updates immediately after the queue drains at Stop. PDF and DOCX exports contain only the summary.
 
 ## Data leaving the device
 
@@ -32,7 +32,7 @@ Audio, transcript text, summaries, and exports do not leave the device through t
 
 ## Local storage and footprint
 
-Transcript text is stored unencrypted in browser IndexedDB on the device. The Clear local data button deletes the saved transcript. Expected transcript footprint is approximately **100 KB per hour**; actual size varies with speaking pace and vocabulary. The browser also holds the transcript in page memory. Audio buffers remain as 25-second chunks only while awaiting transcription and are discarded after worker completion.
+Transcript text is stored unencrypted in browser IndexedDB on the device. The Clear local data button deletes the saved transcript. Expected transcript footprint is approximately **100 KB per hour**; actual size varies with speaking pace and vocabulary. The browser also holds the transcript in page memory. Audio buffers remain as 10-second chunks only while awaiting transcription and are discarded after worker completion.
 
 ## Permissions and browser controls
 
@@ -51,4 +51,4 @@ The app pins the Transformers.js version and model repository revision but does 
 
 ## Verification status
 
-Version: **0.4.1**. Real microphone test **PASSED MacBook Safari, Dec 31 2026**. The existing automated suite has **20+ tests**. The v0.4.1 implementation checks are run with `node --test` and `node --check` for every JavaScript file, including `sw.js` and `src/app.js`.
+Version: **0.4.2**. Real microphone test **PASSED MacBook Safari, Dec 31 2026**. The existing automated suite has **20+ tests**. The v0.4.2 implementation checks are run with `node --test` and `node --check` for every JavaScript file, including `sw.js` and `src/app.js`.
