@@ -34,7 +34,7 @@ self.onmessage = async event => {
       }
       const pipeline = await getPipeline(info => self.postMessage({ type: 'progress', progress: info }));
       const context = typeof message.context === 'string' && message.context.length <= 600 ? message.context : '';
-      const options = { chunk_length_s: 10, stride_length_s: 0, num_beams: 2 };
+      const options = { chunk_length_s: 10, stride_length_s: 0, num_beams: 2, no_repeat_ngram_size: 3 };
       if (context) {
         const tokenized = await pipeline.tokenizer(` ${context}`);
         const tokenIds = tokenized?.input_ids;

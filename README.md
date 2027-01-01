@@ -1,4 +1,4 @@
-# LocalMinutes v0.4.3
+# LocalMinutes v0.4.4
 
 A static browser app for recording an in-person meeting, creating a timestamped transcript, and extracting a lightweight structured summary. It runs without a build step or app dependencies. The summary is deterministic extraction, not an LLM-generated interpretation.
 

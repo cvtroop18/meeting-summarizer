@@ -35,3 +35,15 @@ test('a sentence ending in a question mark is an open question', () => {
   assert.equal(summary.questions.length, 1);
   assert.equal(summary.actions.length, 0);
 });
+
+test('joins segment fragments before sentence splitting and capitalizes item text', () => {
+  const summary = extractSummary(['the team reviewed the customer', 'launch plan. the group discussed the timeline.']);
+  assert.equal(summary.points.length, 2);
+  assert.equal(summary.points[0].text, 'The team reviewed the customer launch plan.');
+  assert.ok(Object.values(summary).flat().every(item => item.text[0] === item.text[0].toUpperCase()));
+});
+
+test('drops key points with fewer than four words', () => {
+  const summary = extractSummary(['A short fragment. The customer plan has clear goals.']);
+  assert.deepEqual(summary.points.map(item => item.text), ['The customer plan has clear goals.']);
+});

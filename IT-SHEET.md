@@ -1,4 +1,4 @@
-# LocalMinutes v0.4.3 — IT Review Sheet
+# LocalMinutes v0.4.4 — IT Review Sheet
 
 ## Purpose
 
@@ -53,4 +53,4 @@ The app pins the Transformers.js version and model repository revision but does 
 
 ## Verification status
 
-Version: **0.4.3**. Real microphone test **PASSED MacBook Safari, Dec 31 2026**. The automated suite includes context-gated correction coverage. The v0.4.3 implementation checks are run with `node --test` and `node --check` for every JavaScript file, including `sw.js` and `src/app.js`.
+Version: **0.4.4**. Real microphone test **PASSED MacBook Safari, Dec 31 2026**. The automated suite includes context-gated correction coverage. The v0.4.4 implementation checks are run with `node --test` and `node --check` for every JavaScript file, including `sw.js` and `src/app.js`.
