@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateRequest, validateEmailRequest } from '../worker/validate.js';
-import { RELAY_URL, TRANSFORMERS_URL } from '../src/config.js';
+import { TRANSFORMERS_URL } from '../src/config.js';
 
 const good = {
   to: 'carter@example.com',
@@ -31,7 +31,6 @@ test('rejects header injection, invalid date, and corrupt body', () => {
   assert.equal(validateEmailRequest(null, {}).ok, false);
 });
 
-test('safe browser relay default is disabled and library version is pinned', () => {
-  assert.equal(RELAY_URL, '');
+test('library version is pinned', () => {
   assert.match(TRANSFORMERS_URL, /@huggingface\/transformers@3\.5\.2\//);
 });

@@ -24,27 +24,28 @@ function wrap(text, max = 88) {
 }
 
 function linesFor(data) {
-  const lines = ['Meeting Summary', `Date: ${data.date || new Date().toISOString().slice(0, 10)}`, ''];
+  const lines = [{ text: 'Meeting Summary', bold: true }, { text: `Date: ${data.date || new Date().toISOString().slice(0, 10)}` }, { text: '' }];
   const summary = data.summary || {};
   const groups = [['Decisions', 'decisions'], ['Action items', 'actions'], ['Open questions', 'questions'], ['Key points', 'points']];
   for (const [title, key] of groups) {
-    lines.push(title);
+    lines.push({ text: title, bold: true });
     const items = summary[key] || [];
-    if (!items.length) lines.push('  None recorded.');
+    if (!items.length) lines.push({ text: '  None recorded.' });
     for (const item of items) {
       const detail = typeof item === 'string'
         ? item
         : `${item.possiblySuperseded ? '[Possibly superseded] ' : ''}${item.text}${item.owner ? ` - Owner: ${item.owner}` : ''}${item.date ? ` - Date: ${item.date}` : ''}`;
-      for (const line of wrap('- ' + detail)) lines.push(line);
+      for (const line of wrap('- ' + detail)) lines.push({ text: line });
     }
-    lines.push('');
+    lines.push({ text: '' });
   }
-  lines.push('Full transcript');
+  lines.push({ text: 'Transcript', bold: true });
   for (const segment of data.segments || data.transcript || []) {
     const text = typeof segment === 'string' ? segment : segment.text || '';
     const stamp = typeof segment === 'object' && segment.time ? `[${segment.time}] ` : '';
-    for (const line of wrap(stamp + text)) lines.push(line);
+    for (const line of wrap(stamp + text)) lines.push({ text: line });
   }
+  if (!(data.segments || data.transcript || []).length) lines.push({ text: 'No transcript recorded.' });
   return lines;
 }
 
@@ -53,12 +54,12 @@ export function createPdf(data = {}) {
   const pages = [];
   let page = [];
   for (const line of linesFor(data)) {
-    for (const wrapped of wrap(line, 88)) {
+    for (const wrapped of wrap(line.text, 88)) {
       if (page.length >= 48) {
         pages.push(page);
         page = [];
       }
-      page.push(wrapped);
+      page.push({ text: wrapped, bold: line.bold });
     }
   }
   if (page.length || !pages.length) pages.push(page);
@@ -68,11 +69,12 @@ export function createPdf(data = {}) {
   const catalog = add('');
   const pagesId = add('');
   const font = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+  const boldFont = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
   const pageIds = [];
   for (const lines of pages) {
-    const stream = `BT\n/F1 10 Tf\n50 790 Td\n14 TL\n${lines.map(line => `(${escapePdfText(line)}) Tj\nT*`).join('\n')}\nET`;
+    const stream = `BT\n/F1 10 Tf\n50 790 Td\n14 TL\n${lines.map(line => `${line.bold ? '/F2 12 Tf' : '/F1 10 Tf'}\n(${escapePdfText(line.text)}) Tj\nT*`).join('\n')}\nET`;
     const content = add(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
-    pageIds.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 ${font} 0 R >> >> /Contents ${content} 0 R >>`));
+    pageIds.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 ${font} 0 R /F2 ${boldFont} 0 R >> >> /Contents ${content} 0 R >>`));
   }
   objects[catalog] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
   objects[pagesId] = `<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`;

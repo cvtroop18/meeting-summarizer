@@ -3,27 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://cdn-lfs.huggingface.co https://*.xethub.hf.co; worker-src 'self' blob:; img-src 'self' data:; font-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#f5f4ef">
-  <title>Meeting Summarizer</title>
+  <title>LocalMinutes</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <main class="shell">
-    <header class="topbar"><a class="brand" href="./">Meeting Summarizer</a><span class="version">v0.2.1</span><time id="today"></time></header>
+    <header class="topbar"><a class="brand" href="./">LocalMinutes</a><span class="version">v0.3.0</span><time id="today"></time></header>
     <section class="intro"><p class="eyebrow">PRIVATE BY DESIGN</p><h1>Stay in the conversation.</h1><p>Capture a transcript and turn it into decisions, actions, and key points. Audio is processed in your browser and discarded after transcription.</p></section>
     <section id="demoBanner" class="notice demo-banner" hidden><strong>DEMO MODE</strong> Sample transcript only. Microphone and model are not used.</section>
     <section class="panel controls">
       <div class="status-row"><div><span id="statusDot" class="status-dot"></span><strong id="status">Ready</strong></div><span id="timer">00:00</span></div>
       <p class="notice">Please tell everyone that recording is starting and get their consent. Keep this page open and your screen on. iPhone and iPad Safari support foreground microphone capture only; background recording is unreliable.</p>
       <div class="actions"><button id="modelBtn" class="secondary">Download Model <small>~43 MB · Wi-Fi recommended</small></button><button id="startBtn" class="primary" disabled>Start Listening</button><button id="stopBtn" class="secondary" disabled>Stop</button></div>
-      <div class="queue-line">Transcription queue: <strong id="queue">0</strong><span id="queueWarning" class="warning" hidden> Queue is backing up. Keep the page open and wait for transcription.</span></div>
+      <div class="queue-line">Transcription queue: <strong id="queue">0</strong><span id="queueWarning" class="warning" hidden></span></div>
       <p id="storageNotice" class="subtle" hidden></p>
     </section>
     <div class="columns">
       <section class="panel"><div class="section-title"><h2>Summary</h2><span class="subtle">Updates as you go</span></div><div id="summary"><p class="empty">Your meeting summary will appear here.</p></div></section>
       <section class="panel transcript-panel"><div class="section-title"><h2>Transcript</h2><button id="clearBtn" class="text-button">Clear local data</button></div><div id="transcript" class="transcript"><p class="empty">No transcript yet.</p></div></section>
     </div>
-    <section class="panel send-panel"><div><h2>Share your notes</h2><p class="subtle">The PDF leaves this device only when you press Send. Download is always available.</p></div><div class="send-form"><label for="recipient">Send to</label><input id="recipient" type="email" autocomplete="email" placeholder="name@example.com"><button id="sendBtn" class="primary">Send To</button><button id="pdfBtn" class="secondary">Download PDF</button></div><p id="sendStatus" class="subtle" role="status"></p></section>
+    <section class="panel send-panel"><div><h2>Download your notes</h2><p class="subtle">Your meeting files are created on this device.</p></div><div class="send-form"><button id="pdfBtn" class="secondary">Download PDF</button><button id="docxBtn" class="secondary">Download DOCX</button></div></section>
     <footer>Local transcript storage · No analytics · Delete your saved data any time</footer>
   </main>
   <script type="module" src="./src/app.js"></script>

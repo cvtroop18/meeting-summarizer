@@ -28,16 +28,20 @@ self.onmessage = async event => {
       return;
     }
     if (message.type === 'transcribe') {
+      if (!(message.audio instanceof Float32Array) || message.audio.length === 0 || message.audio.length > 16000 * 30) {
+        self.postMessage({ type: 'error', id: message.id, message: 'Invalid audio chunk rejected.' });
+        return;
+      }
       const pipeline = await getPipeline(info => self.postMessage({ type: 'progress', progress: info }));
       const result = await pipeline(message.audio, { chunk_length_s: 25, stride_length_s: 0 });
       self.postMessage({ type: 'result', id: message.id, text: result.text || '' });
     }
-  } catch (error) {
+  } catch {
     pipelinePromise = null;
     self.postMessage({
       type: 'error',
       id: message.id,
-      message: error?.message || 'Model could not be loaded or transcription failed.',
+      message: 'Model loading or transcription failed. Check your connection and try again.',
     });
   }
 };
