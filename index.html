@@ -9,13 +9,12 @@
 </head>
 <body>
   <main class="shell">
-    <header class="topbar"><a class="brand" href="./">Meeting Summarizer</a><span class="version">v0.1.0</span><time id="today"></time></header>
+    <header class="topbar"><a class="brand" href="./">Meeting Summarizer</a><span class="version">v0.2.0</span><time id="today"></time></header>
     <section class="intro"><p class="eyebrow">PRIVATE BY DESIGN</p><h1>Stay in the conversation.</h1><p>Capture a transcript and turn it into decisions, actions, and key points. Audio is processed in your browser and discarded after transcription.</p></section>
     <section id="demoBanner" class="notice demo-banner" hidden><strong>DEMO MODE</strong> Sample transcript only. Microphone and model are not used.</section>
     <section class="panel controls">
       <div class="status-row"><div><span id="statusDot" class="status-dot"></span><strong id="status">Ready</strong></div><span id="timer">00:00</span></div>
       <p class="notice">Please tell everyone that recording is starting and get their consent. Keep this page open and your screen on. iPhone and iPad Safari support foreground microphone capture only; background recording is unreliable.</p>
-      <label class="check"><input id="consent" type="checkbox"><span>I have informed participants and have their consent to record.</span></label>
       <div class="actions"><button id="modelBtn" class="secondary">Download Model <small>~43 MB · Wi-Fi recommended</small></button><button id="startBtn" class="primary" disabled>Start Listening</button><button id="stopBtn" class="secondary" disabled>Stop</button></div>
       <div class="queue-line">Transcription queue: <strong id="queue">0</strong><span id="queueWarning" class="warning" hidden> Queue is backing up. Keep the page open and wait for transcription.</span></div>
       <p id="storageNotice" class="subtle" hidden></p>

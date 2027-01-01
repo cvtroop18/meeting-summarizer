@@ -1,10 +1,10 @@
-# Meeting Summarizer v0.1.0
+# Meeting Summarizer v0.2.0
 
 A static browser app for recording an in-person meeting, creating a timestamped transcript, and extracting a lightweight structured summary. It runs without a build step or app dependencies. The summary is deterministic extraction, not an LLM-generated interpretation.
 
 ## What it does
 
-- Asks the user to confirm participant consent before recording and shows a live recording indicator and timer.
+- Displays a prominent reminder to inform participants and obtain consent before recording, then shows a live recording indicator and timer. Browser and operating system microphone permission is still required and cannot be bypassed.
 - Downloads Whisper tiny.en only after the user presses **Download Model**. The approximate download is 43 MB; Wi-Fi is recommended. After model caching, transcription can work offline when the browser retains cached files.
 - Processes mono audio in the browser in roughly 25-second chunks, skips near-silence, and discards each audio chunk after transcription succeeds or fails.
 - Saves timestamped transcript text in IndexedDB, restores it on reload, and provides a clear-local-data action. If IndexedDB is unavailable, the app shows a memory-only warning.
@@ -14,7 +14,7 @@ A static browser app for recording an in-person meeting, creating a timestamped 
 
 ## Platform limits
 
-Desktop Chrome is the primary target. iPhone and iPad Safari need the app in the foreground with the screen on; background/lock recording is unreliable. Virtual meeting/tab audio is not implemented. Browser microphone permissions, audio worklets, model downloads, and performance vary by device. A queue warning appears above four pending chunks; captured chunks are queued rather than silently dropped.
+Desktop Chrome is the primary target. iPhone and iPad Safari need the app in the foreground with the screen on; background/lock recording is unreliable. Virtual meeting/tab audio is not implemented. Browser microphone permissions, audio worklets, model downloads, and performance vary by device. Capture tries its preferred constraints before plain audio constraints for selected device/constraint failures, and falls back to ScriptProcessor when AudioWorklet cannot start. A queue warning appears above four pending chunks; captured chunks are queued rather than silently dropped.
 
 Whisper tiny.en is the chosen v1 fallback because its browser ONNX path is established. Moonshine Streaming Tiny was the first candidate, but its browser export path and artifact provenance were not verified for this build. The model is `Xenova/whisper-tiny.en` (MIT model license). Transformers.js is Apache-2.0. The app pins Transformers.js to `3.5.2` at `https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2/+esm` (the URL has been verified to exist) and pins the model repository revision to `79fb389fc764e7c395bd330e9531d9d32ada7049`. It uses q8 WASM, disables local model paths, and enables the browser cache. Model artifact hash verification is not done by the app, so download integrity remains unverified.
 
@@ -55,4 +55,4 @@ The in-memory rate limit is isolate-local and can reset or differ across Worker 
 
 ## Verification status
 
-Automated Node tests (12) cover extraction, PDF structure/escaping/pagination, and relay validation. The pinned Whisper tiny.en revision transcribed a known sample clip correctly via Transformers.js 3.5.2 q8 in Node (model load ~10 s including download, 11 s clip transcribed in ~4.3 s on the build VM). Live GitHub Pages test Dec 29, 2026 passed: demo mode end to end (consent gate, 4 segments, summary groups, Stop, PDF download) and real model download reaching 'Model ready' in the browser. Real microphone capture, device-specific performance, and email delivery have not been verified yet. Note GitHub Pages ignores _headers; deploy to Cloudflare Pages for the CSP headers. No deployment or email credentials are included.
+Automated Node tests cover extraction, PDF structure/escaping/pagination, relay validation, and microphone error guidance. The pinned Whisper tiny.en revision transcribed a known sample clip correctly via Transformers.js 3.5.2 q8 in Node (model load ~10 s including download, 11 s clip transcribed in ~4.3 s on the build VM). Earlier live GitHub Pages checks covered demo mode and model readiness; they did not verify microphone capture. Real-device microphone capture and device-specific performance remain unproven, as does email delivery. Browser/OS permission prompts remain mandatory and cannot be bypassed. Note GitHub Pages ignores _headers; deploy to Cloudflare Pages for the CSP headers. No deployment or email credentials are included.
