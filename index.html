@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://cdn-lfs.huggingface.co https://*.xethub.hf.co; worker-src 'self' blob:; img-src 'self' data:; font-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://cdn-lfs.huggingface.co https://*.xethub.hf.co; worker-src 'self' blob:; manifest-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#f5f4ef">
+  <link rel="manifest" href="./manifest.webmanifest">
   <title>LocalMinutes</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <main class="shell">
-    <header class="topbar"><a class="brand" href="./">LocalMinutes</a><span class="version">v0.3.0</span><time id="today"></time></header>
+    <header class="topbar"><a class="brand" href="./">LocalMinutes</a><span class="version">v0.4.0</span><time id="today"></time></header>
     <section class="intro"><p class="eyebrow">PRIVATE BY DESIGN</p><h1>Stay in the conversation.</h1><p>Capture a transcript and turn it into decisions, actions, and key points. Audio is processed in your browser and discarded after transcription.</p></section>
     <section id="demoBanner" class="notice demo-banner" hidden><strong>DEMO MODE</strong> Sample transcript only. Microphone and model are not used.</section>
     <section class="panel controls">
